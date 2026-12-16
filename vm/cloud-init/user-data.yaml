@@ -1,0 +1,39 @@
+#cloud-config
+# First-boot configuration for the "ironveil-expert-securemail" CTF
+# VM (Ironveil Systems series). Native build -- no Docker, matching the
+# Dockerfile's own package list exactly. This file only establishes
+# accounts, packages, and SSH policy; vm/scripts/remote-provision.sh
+# (run over SSH) deploys the actual challenge.
+
+hostname: ironveil-expert-securemail
+manage_etc_hosts: true
+
+users:
+  - name: ctfbuilder
+    gecos: "CTF build/maintenance account (instructor-only, key-based)"
+    groups: [sudo]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMPYhnvW7DYGZF7DT77UB/ktooRvkcLLVrusK7ucqpDf ctf-instructor-build-key"
+
+chpasswd:
+  expire: false
+
+ssh_pwauth: false
+disable_root: true
+
+package_update: true
+package_upgrade: false
+packages:
+  - gcc
+  - libc6-dev
+  - libssl-dev
+  - openssh-server
+  - sudo
+  - python3
+  - less
+
+runcmd:
+  - [bash, -c, "echo 'cloud-init base config applied' > /var/log/ctf-cloudinit.log"]

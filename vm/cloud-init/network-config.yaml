@@ -1,0 +1,19 @@
+# Explicit network-config for the NoCloud datasource.
+#
+# Without this, cloud-init's fallback network generator writes a
+# netplan config that MATCHES BY MAC ADDRESS of whatever NIC happened
+# to be present at first boot. That breaks completely the moment the
+# disk is booted under a different hypervisor than it was built on --
+# the new hypervisor assigns its own different MAC, the MAC-pinned
+# rule never matches, and the interface never gets DHCPed.
+#
+# Matching by interface NAME prefix instead of MAC makes this
+# hardware/hypervisor-agnostic -- same convention already proven
+# across every other box's own VM build on this platform.
+version: 2
+ethernets:
+  all-en:
+    match:
+      name: "en*"
+    dhcp4: true
+    dhcp6: true
